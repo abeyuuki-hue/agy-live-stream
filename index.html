@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>👑 YDKマテリアル × Antigravity 全窓ライブ思考・差分ストリーム</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #131b2e;
+      --card-border: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --badge-bg: rgba(255, 255, 255, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      padding-bottom: 70px;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(180deg, #10172a 0%, #090d16 100%);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #a5b4fc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-pill {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-pill:hover, .btn-pill:active {
+      color: #fff;
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Badges Bar */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .stat-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-badge.live { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); color: #34d399; }
+    .stat-badge.pc { color: #38bdf8; }
+    .stat-badge.rc { border-color: rgba(99, 102, 241, 0.4); background: rgba(99, 102, 241, 0.1); color: #818cf8; }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Filter Controls */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.6);
+      border-bottom: 1px solid var(--card-border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Container */
+    .container {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Window Card */
+    .win-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .win-card.is-live {
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+    .win-header {
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .win-title-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .host-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .host-tag.pc1 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .host-tag.pc2 { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .win-id {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .live-indicator {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .live-indicator.live { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .live-indicator.idle { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+    .win-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Prompt Box */
+    .prompt-box {
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      gap: 6px;
+    }
+    .prompt-icon { color: var(--cyan); font-weight: bold; flex-shrink: 0; }
+    .prompt-text { word-break: break-word; }
+
+    /* Accordion Tabs inside Card */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(0, 0, 0, 0.15);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 9px;
+      margin-left: 3px;
+    }
+
+    .tab-content {
+      padding: 12px 14px;
+      font-size: 12px;
+      min-height: 80px;
+    }
+    .content-item {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .content-item:last-child { border-bottom: none; }
+
+    /* Thought block */
+    .thought-item {
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.05);
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border-left: 3px solid var(--accent);
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    /* Tool item */
+    .tool-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .tool-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-name {
+      font-family: monospace;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .tool-summary {
+      color: #cbd5e1;
+      font-size: 11px;
+    }
+
+    /* Diff item */
+    .diff-item {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border-left: 3px solid var(--yellow);
+    }
+    .diff-file {
+      font-family: monospace;
+      font-weight: 700;
+      color: #fde047;
+      font-size: 11px;
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+    .diff-preview {
+      font-family: monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    /* Response item */
+    .resp-box {
+      color: #e2e8f0;
+      background: rgba(16, 185, 129, 0.05);
+      border-left: 3px solid var(--green);
+      padding: 8px 10px;
+      border-radius: 6px;
+      word-break: break-word;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      color: #64748b;
+      font-style: italic;
+      text-align: center;
+      padding: 14px 0;
+    }
+
+    /* Remote control banner */
+    .rc-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .rc-info { display: flex; align-items: center; gap: 8px; }
+
+    /* Bottom Nav */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 10px;
+      z-index: 99;
+    }
+    .nav-btn {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-weight: 600;
+    }
+    .nav-btn.active { color: var(--cyan); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <span>📡</span>
+        <span>全窓ライブ思考・差分ストリーム</span>
+      </div>
+      <div class="top-actions">
+        <a href="/apps/pc1_material_local_agent/" class="btn-pill">👑 マテリアル</a>
+        <a href="https://antigravity.google.com" target="_blank" rel="noopener" class="btn-pill">🌐 AGY Remote</a>
+      </div>
+    </div>
+    <div class="summary-bar">
+      <div class="stat-badge live" id="badgeActive">
+        <span class="pulse-dot"></span>
+        <span id="activeCountText">アクティブ窓: 0 / 0</span>
+      </div>
+      <div class="stat-badge pc" id="badgePC">PC1: 0 | PC2: 0</div>
+      <div class="stat-badge rc" id="badgeRC">Remote Control: 待機中</div>
+      <div class="stat-badge" id="badgeTime" style="margin-left: auto; color: #64748b;">更新: --:--:--</div>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">すべて (<span id="cntAll">0</span>)</button>
+    <button class="filter-btn" onclick="setFilter('live', this)">🟢 稼働中 (<span id="cntLive">0</span>)</button>
+    <button class="filter-btn" onclick="setFilter('pc1', this)">💻 YDK-PC1 (<span id="cntPc1">0</span>)</button>
+    <button class="filter-btn" onclick="setFilter('pc2', this)">🖥️ PC2母艦ハブ (<span id="cntPc2">0</span>)</button>
+  </div>
+
+  <div class="container">
+    <div id="rcAlertArea" style="display: none;"></div>
+    <div id="windowList">
+      <div class="empty-state">データを読み込み中...</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <a href="/apps/agy_live_stream/" class="nav-btn active">
+      <span>📡</span>
+      <span>全窓思考</span>
+    </a>
+    <a href="/apps/pc1_material_local_agent/" class="nav-btn">
+      <span>👑</span>
+      <span>YDKマテリアル</span>
+    </a>
+    <a href="https://ydk-pc1.tail810aa1.ts.net/apps/ydk_live_kvm/" class="nav-btn" target="_blank" rel="noopener">
+      <span>🖥️</span>
+      <span>Live KVM</span>
+    </a>
+    <a href="https://antigravity.google.com" class="nav-btn" target="_blank" rel="noopener">
+      <span>⚡</span>
+      <span>Google Cloud</span>
+    </a>
+  </div>
+
+  <script>
+    let currentFilter = 'all';
+    let cachedData = null;
+    let openTabs = {}; // windowId -> activeTab ('thoughts', 'tools', 'diffs', 'resp')
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderWindows();
+    }
+
+    function switchTab(winId, tabName) {
+      openTabs[winId] = tabName;
+      renderWindows();
+    }
+
+    async function fetchData() {
+      try {
+        const rStream = await fetch('/api/db/agy_live_stream', { cache: 'no-store' });
+        if (rStream.ok) {
+          const res = await rStream.json();
+          const records = res.records || res.data || [];
+          if (records.length > 0) {
+            const latestRec = records.find(x => x.key === 'latest') || records[0];
+            cachedData = latestRec.value || latestRec;
+          }
+        }
+      } catch (e) {
+        console.warn('Live stream fetch error:', e);
+      }
+
+      // Check remote control status
+      try {
+        const rRC = await fetch('/api/db/agy_remote_control_status', { cache: 'no-store' });
+        if (rRC.ok) {
+          const rcRes = await rRC.json();
+          const rcRecords = rcRes.records || rcRes.data || [];
+          if (rcRecords.length > 0) {
+            const rcVal = (rcRecords.find(x => x.key === 'latest') || rcRecords[0]).value || {};
+            if (cachedData) cachedData.remote_control_watch = rcVal;
+          }
+        }
+      } catch (e) {}
+
+      renderUI();
+    }
+
+    function renderUI() {
+      if (!cachedData) return;
+
+      const total = cachedData.total_windows || 0;
+      const active = cachedData.active_windows || 0;
+      const pc1 = cachedData.pc1_window_count || 0;
+      const pc2 = cachedData.pc2_window_count || 0;
+
+      document.getElementById('activeCountText').textContent = `アクティブ窓: ${active} / ${total}`;
+      document.getElementById('badgePC').textContent = `PC1: ${pc1} | PC2: ${pc2}`;
+
+      const tStr = cachedData.collected_at ? cachedData.collected_at.split(' ')[1] || cachedData.collected_at : '--:--:--';
+      document.getElementById('badgeTime').textContent = `更新: ${tStr}`;
+
+      // Update counters
+      document.getElementById('cntAll').textContent = total;
+      document.getElementById('cntLive').textContent = active;
+      document.getElementById('cntPc1').textContent = pc1;
+      document.getElementById('cntPc2').textContent = pc2;
+
+      // Remote control status
+      const rc = cachedData.remote_control_watch || {};
+      const rcBadge = document.getElementById('badgeRC');
+      const rcAlert = document.getElementById('rcAlertArea');
+      if (rc.active_connections !== undefined || rc.status) {
+        const rcStatus = rc.status || 'OK';
+        rcBadge.textContent = `Remote Control: ${rcStatus} (Active: ${rc.active_connections || 0})`;
+        rcAlert.style.display = 'block';
+        rcAlert.innerHTML = `
+          <div class="rc-banner">
+            <div class="rc-info">
+              <span>🌐</span>
+              <span><strong>AGY Remote Control 監視稼働中:</strong> ${rcStatus} (最終検知: ${rc.last_detected || '現在'})</span>
+            </div>
+            <a href="https://antigravity.google.com" target="_blank" rel="noopener" class="btn-pill" style="background:#4f46e5;color:#fff;border:none;">クラウド接続</a>
+          </div>
+        `;
+      } else {
+        rcBadge.textContent = 'Remote Control: 待機';
+        rcAlert.style.display = 'none';
+      }
+
+      renderWindows();
+    }
+
+    function renderWindows() {
+      const listEl = document.getElementById('windowList');
+      if (!cachedData || !cachedData.windows || cachedData.windows.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">待機中の窓はありません</div>';
+        return;
+      }
+
+      let filtered = cachedData.windows;
+      if (currentFilter === 'live') {
+        filtered = filtered.filter(w => w.is_live);
+      } else if (currentFilter === 'pc1') {
+        filtered = filtered.filter(w => w.host === 'YDK-PC1');
+      } else if (currentFilter === 'pc2') {
+        filtered = filtered.filter(w => w.host === 'PC2母艦ハブ');
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">該当する条件の窓はありません</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(w => {
+        const wid = w.window_id;
+        const curTab = openTabs[wid] || (w.thoughts && w.thoughts.length ? 'thoughts' : (w.tools && w.tools.length ? 'tools' : 'diffs'));
+        const isLiveClass = w.is_live ? 'is-live' : '';
+        const hostClass = w.host === 'YDK-PC1' ? 'pc1' : 'pc2';
+        const liveBadge = w.is_live ? '<span class="live-indicator live">🟢 LIVE</span>' : '<span class="live-indicator idle">⚪ 待機</span>';
+
+        // Tab Counts
+        const cntThoughts = (w.thoughts || []).length;
+        const cntTools = (w.tools || []).length;
+        const cntDiffs = (w.diffs || []).length;
+        const hasResp = Boolean(w.last_response);
+
+        // Render tab contents
+        let tabBody = '';
+        if (curTab === 'thoughts') {
+          if (cntThoughts > 0) {
+            tabBody = w.thoughts.map(t => `<div class="thought-item">💭 ${escapeHtml(t)}</div>`).join('');
+          } else {
+            tabBody = '<div class="empty-state">思考ログはありません</div>';
+          }
+        } else if (curTab === 'tools') {
+          if (cntTools > 0) {
+            tabBody = w.tools.map(t => `
+              <div class="tool-item">
+                <div class="tool-header">
+                  <span class="tool-name">🛠️ ${escapeHtml(t.name)}</span>
+                </div>
+                ${t.summary ? `<div class="tool-summary">${escapeHtml(t.summary)}</div>` : ''}
+              </div>
+            `).join('');
+          } else {
+            tabBody = '<div class="empty-state">実行されたツールはありません</div>';
+          }
+        } else if (curTab === 'diffs') {
+          if (cntDiffs > 0) {
+            tabBody = w.diffs.map(d => `
+              <div class="diff-item">
+                <div class="diff-file">📝 ${escapeHtml(d.basename || d.path || 'ファイル変更')}</div>
+                ${d.preview ? `<div class="diff-preview">${escapeHtml(d.preview)}</div>` : ''}
+              </div>
+            `).join('');
+          } else {
+            tabBody = '<div class="empty-state">ファイル編集・作成はありません</div>';
+          }
+        } else if (curTab === 'resp') {
+          if (hasResp) {
+            tabBody = `<div class="resp-box">🤖 ${escapeHtml(w.last_response)}</div>`;
+          } else {
+            tabBody = '<div class="empty-state">モデルの最終返答はありません</div>';
+          }
+        }
+
+        return `
+          <div class="win-card ${isLiveClass}">
+            <div class="win-header">
+              <div class="win-title-area">
+                <span class="host-tag ${hostClass}">${escapeHtml(w.host)}</span>
+                <span class="win-id">${escapeHtml(w.window_id_short || wid.substring(0, 8))}</span>
+                ${liveBadge}
+              </div>
+              <span class="win-time">${escapeHtml(w.updated_at || '')}</span>
+            </div>
+
+            <div class="prompt-box">
+              <span class="prompt-icon">💬</span>
+              <span class="prompt-text">${escapeHtml(w.last_user_input || '(指示なし)')}</span>
+            </div>
+
+            <div class="tab-bar">
+              <button class="tab-btn ${curTab === 'thoughts' ? 'active' : ''}" onclick="switchTab('${wid}', 'thoughts')">
+                💭 ライブ思考 <span class="tab-badge">${cntThoughts}</span>
+              </button>
+              <button class="tab-btn ${curTab === 'tools' ? 'active' : ''}" onclick="switchTab('${wid}', 'tools')">
+                🛠️ ツール実行 <span class="tab-badge">${cntTools}</span>
+              </button>
+              <button class="tab-btn ${curTab === 'diffs' ? 'active' : ''}" onclick="switchTab('${wid}', 'diffs')">
+                📝 差分プレビュー <span class="tab-badge">${cntDiffs}</span>
+              </button>
+              <button class="tab-btn ${curTab === 'resp' ? 'active' : ''}" onclick="switchTab('${wid}', 'resp')">
+                🤖 最終応答 ${hasResp ? '●' : ''}
+              </button>
+            </div>
+
+            <div class="tab-content">
+              ${tabBody}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initial fetch & loop every 5s
+    fetchData();
+    setInterval(fetchData, 5000);
+  </script>
+</body>
+</html>
